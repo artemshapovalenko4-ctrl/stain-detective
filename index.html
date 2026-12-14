@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хімічний детектив: Природні розчини та розчинники проти плям</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-panel: #334155;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            max-width: 900px;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 2px solid var(--bg-panel);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Ігровий режим та лабораторія */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-panel);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            background: var(--bg-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fabric-box {
+            background: #0b1120;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            border: 2px dashed var(--bg-panel);
+            position: relative;
+        }
+
+        .fabric-sample {
+            width: 200px;
+            height: 200px;
+            margin: 16px auto;
+            border-radius: 12px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s ease;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .fabric-cotton {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 8px 8px;
+        }
+
+        .fabric-synthetic {
+            background-color: #e2e8f0;
+            background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+                              linear-gradient(-45deg, #cbd5e1 25%, transparent 25%);
+            background-size: 12px 12px;
+        }
+
+        .stain {
+            width: 110px;
+            height: 95px;
+            border-radius: 45% 55% 60% 40% / 50% 40% 60% 50%;
+            transition: all 0.8s ease;
+            filter: blur(2px);
+        }
+
+        .stain.oil { background: rgba(234, 179, 8, 0.55); }
+        .stain.berries { background: rgba(159, 18, 57, 0.85); }
+        .stain.coffee { background: rgba(120, 53, 15, 0.85); }
+        .stain.iodine { background: rgba(146, 64, 14, 0.9); }
+        .stain.nailpolish { background: rgba(225, 29, 72, 0.95); filter: blur(0.5px); }
+
+        .damage-hole {
+            position: absolute;
+            width: 115px;
+            height: 100px;
+            background: #0b1120;
+            border-radius: 50%;
+            border: 3px dashed var(--danger);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--danger);
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .reagents-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .reagent-btn {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid transparent;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .reagent-btn:hover {
+            background: #475569;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .reagent-btn strong {
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .reagent-btn span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .result-card {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--bg-panel);
+            border-left: 5px solid var(--accent);
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .action-btn {
+            margin-top: 14px;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-hover);
+            color: white;
+        }
+
+        /* Селектори у пісочниці */
+        .sandbox-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            background: var(--bg-panel);
+            color: var(--text-main);
+            border: 1px solid var(--accent);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* Таблиця звіту */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--bg-panel);
+        }
+
+        th {
+            background: var(--bg-panel);
+            color: var(--accent);
+        }
+
+        .copy-box {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0b1120;
+            padding: 14px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧪 Хімічний детектив плям</h1>
+        <p>Навчальний проєкт з хімії: «Природні розчини та розчинники проти плям»</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('game', this)">🎮 Ігрові місії</button>
+        <button class="tab-btn" onclick="switchTab('sandbox', this)">🔬 Лабораторія (Пісочниця)</button>
+        <button class="tab-btn" onclick="switchTab('report', this)">📋 Таблиця для звіту</button>
+    </div>
+
+    <div class="container">
+        <!-- СЕКЦІЯ 1: ІГРОВІ МІСІЇ -->
+        <div id="game" class="section active">
+            <div class="game-header">
+                <div>
+                    <strong id="mission-title">Місія 1 з 5</strong>
+                    <p id="mission-desc" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;"></p>
+                </div>
+                <div class="badge">Бали: <span id="score">0</span> / 500</div>
+            </div>
+
+            <div class="workspace">
+                <div class="fabric-box">
+                    <span id="game-fabric-label" class="badge">Тканина: Бавовна (100%)</span>
+                    <div id="game-fabric" class="fabric-sample fabric-cotton">
+                        <div id="game-stain" class="stain oil"></div>
+                        <div id="game-damage" class="damage-hole">Тканина пошкоджена!</div>
+                    </div>
+                    <p id="game-stain-label" style="font-weight: bold; color: var(--warning);">Пляма: Рослинна олія</p>
+                </div>
+
+                <div>
+                    <h3>Обери засіб для видалення:</h3>
+                    <div class="reagents-grid" id="game-reagents"></div>
+                </div>
+            </div>
+
+            <div id="game-feedback" class="result-card">
+                <h4 id="feedback-title"></h4>
+                <p id="feedback-text" style="margin-top: 6px; line-height: 1.5;"></p>
+                <button id="next-btn" class="action-btn" onclick="nextMission()">Наступна місія ➔</button>
+            </div>
+        </div>
+
+        <!-- СЕКЦІЯ 2: ПІСОЧНИЦЯ -->
+        <div id="sandbox" class="section">
+            <h3 style="margin-bottom: 12px;">Вільний експеримент: перевір реакцію на різних тканинах</h3>
+            <div class="sandbox-controls">
+                <div>
+                    <label style="display:block; font-size:0.85rem; color:var(--text-muted); margin-bottom:4px;">Тип плями:</label>
+                    <select id="sb-stain" onchange="resetSandbox()">
+                        <option value="oil">Рослинна олія (жир)</option>
+                        <option value="berries">Ягідний сік (антоціани)</option>
+                        <option value="coffee">Міцна кава (таніни)</option>
+                        <option value="iodine">Аптечний йод</option>
+                        <option value="nailpolish">Лак для нігтів</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.85rem; color:var(--text-muted); margin-bottom:4px;">Тип тканини:</label>
+                    <select id="sb-fabric" onchange="resetSandbox()">
+                        <option value="cotton">Бавовна (натуральна)</option>
+                        <option value="synthetic">Синтетика (ацетат / поліестер)</option>
+                    </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                    <button class="action-btn" style="margin-top:0;" onclick="resetSandbox()">🔄 Новий клаптик</button>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <div class="fabric-box">
+                    <span id="sb-fabric-badge" class="badge">Тканина: Бавовна</span>
+                    <div id="sb-fabric-box" class="fabric-sample fabric-cotton">
+                        <div id="sb-stain-el" class="stain oil"></div>
+                        <div id="sb-damage-el" class="damage-hole">Волокно розчинилося!</div>
+                    </div>
+                    <p id="sb-status" style="color: var(--text-muted);">Нанесіть реагент праворуч</p>
+                </div>
+
+                <div>
+                    <h3>Доступні розчини та речовини:</h3>
+                    <div class="reagents-grid" id="sb-reagents"></div>
+                </div>
+            </div>
+
+            <div id="sb-result" class="result-card show">
+                <h4 id="sb-res-title">Хімічне пояснення</h4>
+                <p id="sb-res-text" style="margin-top: 6px; color: var(--text-muted);">Оберіть будь-який засіб, щоб побачити механізм його дії.</p>
+            </div>
+        </div>
+
+        <!-- СЕКЦІЯ 3: ТАБЛИЦЯ ДЛЯ ЗВІТУ -->
+        <div id="report" class="section">
+            <h3>Зведена таблиця результатів дослідження</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;">
+                Використовуй ці дані для захисту проєкту або вставки в презентацію.
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Тип плями</th>
+                        <th>Найкращий засіб</th>
+                        <th>Результат</th>
+                        <th>Хімічне пояснення</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Рослинна олія</strong></td>
+                        <td>Крохмаль + сіль / Органічний розчинник</td>
+                        <td style="color: var(--success);">Пляма зникла</td>
+                        <td>Крохмаль адсорбує неполярні молекули жиру; вода сама по собі не змішується з олією.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Ягоди / Сік</strong></td>
+                        <td>Лимонний сік (лимонна кислота)</td>
+                        <td style="color: var(--success);">Знебарвлення</td>
+                        <td>Рослинні пігменти (антоціани) змінюють структуру та знебарвлюються у кислому середовищі.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Кава / Чай</strong></td>
+                        <td>Розчин харчової соди + оцет</td>
+                        <td style="color: var(--success);">Ефективно</td>
+                        <td>Слабколужне середовище соди розщеплює таніни, а реакція нейтралізації піднімає бруд з волокон.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Аптечний йод</strong></td>
+                        <td>Етиловий спирт або крохмаль</td>
+                        <td style="color: var(--success);">Розчинення</td>
+                        <td>Йод погано розчиняється у воді, але легко переходить у спиртовий розчин («подібне в подібному»).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Лак / Фарба</strong></td>
+                        <td>Ацетон (лише для бавовни!)</td>
+                        <td style="color: var(--warning);">Обережно!</td>
+                        <td>Ацетон розчиняє полімери лаку, але руйнує синтетичні (ацетатні) волокна тканини.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="copy-box">
+                <span style="font-size: 0.9rem;">Скопіювати короткий висновок для текстового звіту:</span>
+                <button class="action-btn" style="margin-top:0;" onclick="copyConclusion()">📋 Скопіювати висновок</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const reagents = [
+            { id: 'water', name: '💧 Чиста вода', desc: 'Полярний розчинник (контроль)' },
+            { id: 'lemon', name: '🍋 Лимонний сік', desc: 'Природна лимонна кислота' },
+            { id: 'soda', name: '🥄 Харчова сода', desc: 'Слабкий луг (NaHCO₃)' },
+            { id: 'starch', name: '🥔 Крохмаль + сіль', desc: 'Природний адсорбент' },
+            { id: 'alcohol', name: '🧴 Етиловий спирт', desc: 'Органічний розчинник' },
+            { id: 'acetone', name: '🧪 Ацетон', desc: 'Сильний розчинник полімерів' }
+        ];
+
+        const missions = [
+            {
+                title: 'Місія 1 з 5: Свіжа пляма від олії',
+                desc: 'На білу бавовняну футболку капнула соняшникова олія. Вода її не бере. Що застосувати?',
+                stain: 'oil',
+                stainName: 'Пляма: Рослинна олія',
+                fabric: 'cotton',
+                fabricName: 'Тканина: Бавовна (100%)',
+                best: 'starch',
+                ok: ['alcohol'],
+                explanations: {
+                    starch: 'Чудово! Крохмаль і сіль діють як адсорбенти — вбирають неполярні молекули жиру з волокон бавовни.',
+                    water: 'Неефективно. Вода — полярний розчинник, а жири неполярні, тому вони не змішуються.',
+                    lemon: 'Кислота не розчиняє рослинну олію, пляма залишилася на місці.',
+                    soda: 'Суха сода частково вбере жир, але для повного видалення потрібен кращий адсорбент (крохмаль).',
+                    alcohol: 'Непогано! Спирт частково розчиняє жири, хоча крохмаль впорався б безпечніше.',
+                    acetone: 'Ацетон розчинив жир, але це занадто агресивний розчинник для звичайної кухонної плями.'
+                }
+            },
+            {
+                title: 'Місія 2 з 5: Ягідний сік на скатертині',
+                desc: 'На бавовняну скатертину пролився вишневий сік. Який природний розчин знебарвить пігмент?',
+                stain: 'berries',
+                stainName: 'Пляма: Вишневий сік',
+                fabric: 'cotton',
+                fabricName: 'Тканина: Бавовна (100%)',
+                best: 'lemon',
+                ok: ['soda'],
+                explanations: {
+                    lemon: 'Бінго! Лимонна кислота руйнує та знебарвлює рослинні барвники (антоціани).',
+                    water: 'Холодна вода лише трохи розмила пляму, пігмент міцно тримається у волокнах.',
+                    soda: 'Сода змінила колір плями на синюватий (через зміну pH), але не прибрала її повністю.',
+                    starch: 'Крохмаль добре вбирає вологу, але не здатен знебарвити ягідний пігмент.',
+                    alcohol: 'Спирт слабко діє на водорозчинні антоціани ягід.',
+                    acetone: 'Ацетон не призначений для харчових пігментів.'
+                }
+            },
+            {
+                title: 'Місія 3 з 5: Пляма від аптечного йоду',
+                desc: 'Випадково капнув розчин йоду. У воді кристалічний йод майже не розчиняється. Чим його вивести?',
+                stain: 'iodine',
+                stainName: 'Пляма: Аптечний йод',
+                fabric: 'cotton',
+                fabricName: 'Тканина: Бавовна (100%)',
+                best: 'alcohol',
+                ok: ['starch'],
+                explanations: {
+                    alcohol: 'Правильно! За правилом «подібне розчиняється в подібному» йод чудово розчиняється у спирті.',
+                    starch: 'Цікавий ефект: крохмаль вступив у якісну реакцію з йодом (пляма посиніла), зв’язавши його!',
+                    water: 'Йод майже нерозчинний у воді, пляма залишилася коричневою.',
+                    lemon: 'Лимонна кислота не виводить йод з тканини.',
+                    soda: 'Сода не розчиняє йод.',
+                    acetone: 'Спирт набагато безпечніше та ефективніше вимиває йод.'
+                }
+            },
+            {
+                title: 'Місія 4 з 5: Слід від кави',
+                desc: 'Ранкова кава залишила темний слід. Потрібен засіб, який розщепить дубильні речовини (таніни).',
+                stain: 'coffee',
+                stainName: 'Пляма: Міцна кава',
+                fabric: 'cotton',
+                fabricName: 'Тканина: Бавовна (100%)',
+                best: 'soda',
+                ok: ['lemon'],
+                explanations: {
+                    soda: 'Точно в ціль! Слабколужний розчин гідрокарбонату натрію розщеплює таніни кави.',
+                    lemon: 'Кислота трохи освітлила пляму, але сода діє на кавові таніни значно краще.',
+                    water: 'Вода лише злегка розбавила каву.',
+                    starch: 'Крохмаль не впливає на таніни.',
+                    alcohol: 'Спирт слабо розчиняє компоненти кави.',
+                    acetone: 'Ацетон тут безсилий.'
+                }
+            },
+            {
+                title: 'Місія 5 з 5: Лак на синтетичній блузці!',
+                desc: 'УВАГА! Тканина — синтетика (ацетатне волокно). На неї потрапив лак. Будь обережним з вибором!',
+                stain: 'nailpolish',
+                stainName: 'Пляма: Лак для нігтів',
+                fabric: 'synthetic',
+                fabricName: 'Тканина: Синтетика (ацетат)',
+                best: 'alcohol',
+                ok: [],
+                explanations: {
+                    acetone: 'КАТАСТРОФА! Ацетон розчинив не лише лак, а й саму синтетичну тканину — утворилася дірка!',
+                    alcohol: 'Розумний вибір! Спирт діє м’якше: він розм’якшив лак і не пошкодив синтетичні волокна.',
+                    water: 'Вода взагалі не розчиняє лак.',
+                    lemon: 'Природна кислота не діє на полімерну плівку лаку.',
+                    soda: 'Сода не здатна розчинити засохлий лак.',
+                    starch: 'Адсорбент не бере застиглі полімери.'
+                }
+            }
+        ];
+
+        let currentMission = 0;
+        let score = 0;
+        let missionAnswered = false;
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function renderButtons(containerId, handler) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            reagents.forEach(r => {
+                const btn = document.createElement('button');
+                btn.className = 'reagent-btn';
+                btn.innerHTML = `<strong>${r.name}</strong><span>${r.desc}</span>`;
+                btn.onclick = () => handler(r.id);
+                container.appendChild(btn);
+            });
+        }
+
+        function loadMission() {
+            missionAnswered = false;
+            const m = missions[currentMission];
+            document.getElementById('mission-title').textContent = m.title;
+            document.getElementById('mission-desc').textContent = m.desc;
+            document.getElementById('game-fabric-label').textContent = m.fabricName;
+            document.getElementById('game-stain-label').textContent = m.stainName;
+
+            const fabricEl = document.getElementById('game-fabric');
+            fabricEl.className = 'fabric-sample ' + (m.fabric === 'cotton' ? 'fabric-cotton' : 'fabric-synthetic');
+
+            const stainEl = document.getElementById('game-stain');
+            stainEl.className = 'stain ' + m.stain;
+            stainEl.style.opacity = '1';
+            stainEl.style.transform = 'scale(1)';
+
+            document.getElementById('game-damage').style.display = 'none';
+            document.getElementById('game-feedback').classList.remove('show');
+        }
+
+        function handleGameChoice(reagentId) {
+            if (missionAnswered) return;
+            missionAnswered = true;
+
+            const m = missions[currentMission];
+            const stainEl = document.getElementById('game-stain');
+            const damageEl = document.getElementById('game-damage');
+            const fbCard = document.getElementById('game-feedback');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+
+            if (m.fabric === 'synthetic' && reagentId === 'acetone') {
+                stainEl.style.opacity = '0';
+                damageEl.style.display = 'flex';
+                fbTitle.textContent = '❌ Помилка безпеки! (-50 балів)';
+                fbTitle.style.color = 'var(--danger)';
+                fbCard.style.borderLeftColor = 'var(--danger)';
+                score = Math.max(0, score - 50);
+            } else if (reagentId === m.best) {
+                stainEl.style.opacity = '0.05';
+                stainEl.style.transform = 'scale(0.6)';
+                fbTitle.textContent = '✅ Ідеальний вибір! (+100 балів)';
+                fbTitle.style.color = 'var(--success)';
+                fbCard.style.borderLeftColor = 'var(--success)';
+                score += 100;
+            } else if (m.ok.includes(reagentId)) {
+                stainEl.style.opacity = '0.35';
+                fbTitle.textContent = '⚠️ Частковий результат (+50 балів)';
+                fbTitle.style.color = 'var(--warning)';
+                fbCard.style.borderLeftColor = 'var(--warning)';
+                score += 50;
+            } else {
+                stainEl.style.opacity = '0.85';
+                fbTitle.textContent = '❌ Засіб не подіяв (0 балів)';
+                fbTitle.style.color = 'var(--danger)';
+                fbCard.style.borderLeftColor = 'var(--danger)';
+            }
+
+            document.getElementById('score').textContent = score;
+            fbText.textContent = m.explanations[reagentId];
+            fbCard.classList.add('show');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = currentMission < missions.length - 1 ? 'Наступна місія ➔' : 'Завершити гру 🏆';
+        }
+
+        function nextMission() {
+            if (currentMission < missions.length - 1) {
+                currentMission++;
+                loadMission();
+            } else {
+                alert(`Гру завершено! Ваш результат: ${score} з 500 балів. Перейдіть у вкладку «Таблиця для звіту», щоб скопіювати висновки.`);
+                currentMission = 0;
+                score = 0;
+                document.getElementById('score').textContent = score;
+                loadMission();
+            }
+        }
+
+        // Пісочниця
+        function resetSandbox() {
+            const stain = document.getElementById('sb-stain').value;
+            const fabric = document.getElementById('sb-fabric').value;
+
+            const fabricBox = document.getElementById('sb-fabric-box');
+            fabricBox.className = 'fabric-sample ' + (fabric === 'cotton' ? 'fabric-cotton' : 'fabric-synthetic');
+            document.getElementById('sb-fabric-badge').textContent = fabric === 'cotton' ? 'Тканина: Бавовна' : 'Тканина: Синтетика';
+
+            const stainEl = document.getElementById('sb-stain-el');
+            stainEl.className = 'stain ' + stain;
+            stainEl.style.opacity = '1';
+            stainEl.style.transform = 'scale(1)';
+            stainEl.style.background = '';
+
+            document.getElementById('sb-damage-el').style.display = 'none';
+            document.getElementById('sb-status').textContent = 'Нанесіть реагент праворуч';
+            document.getElementById('sb-res-title').textContent = 'Хімічне пояснення';
+            document.getElementById('sb-res-text').textContent = 'Оберіть будь-який засіб, щоб побачити механізм його дії.';
+        }
+
+        function handleSandboxChoice(reagentId) {
+            const stain = document.getElementById('sb-stain').value;
+            const fabric = document.getElementById('sb-fabric').value;
+            const stainEl = document.getElementById('sb-stain-el');
+            const damageEl = document.getElementById('sb-damage-el');
+            const status = document.getElementById('sb-status');
+            const resText = document.getElementById('sb-res-text');
+
+            damageEl.style.display = 'none';
+            stainEl.style.background = '';
+
+            if (fabric === 'synthetic' && reagentId === 'acetone') {
+                stainEl.style.opacity = '0';
+                damageEl.style.display = 'flex';
+                status.textContent = 'Результат: Пошкодження тканини!';
+                resText.textContent = 'Ацетон є сильним органічним розчинником, який розчиняє синтетичні полімерні волокна (особливо ацетатний шовк).';
+                return;
+            }
+
+            if (stain === 'iodine' && reagentId === 'starch') {
+                stainEl.style.background = 'rgba(30, 58, 138, 0.9)';
+                status.textContent = 'Результат: Якісна реакція (синій колір)';
+                resText.textContent = 'Крохмаль утворює з йодом комплексну сполуку темно-синього кольору, що дозволяє зв’язати вільний йод.';
+                return;
+            }
+
+            const effectiveness = {
+                oil: { starch: 0.05, alcohol: 0.35, acetone: 0.15, soda: 0.5, lemon: 0.85, water: 0.95 },
+                berries: { lemon: 0.05, soda: 0.4, alcohol: 0.6, water: 0.75, starch: 0.85, acetone: 0.7 },
+                coffee: { soda: 0.1, lemon: 0.35, water: 0.7, alcohol: 0.65, starch: 0.85, acetone: 0.8 },
+                iodine: { alcohol: 0.05, acetone: 0.2, soda: 0.75, lemon: 0.8, water: 0.95 },
+                nailpolish: { acetone: 0.05, alcohol: 0.25, water: 0.98, lemon: 0.95, soda: 0.95, starch: 0.98 }
+            };
+
+            const opacity = effectiveness[stain][reagentId] ?? 0.8;
+            stainEl.style.opacity = opacity;
+
+            if (opacity <= 0.15) {
+                status.textContent = 'Результат: Пляму повністю видалено!';
+                resText.textContent = 'Обраний засіб ідеально підходить за хімічною природою до цього типу забруднення.';
+            } else if (opacity <= 0.45) {
+                status.textContent = 'Результат: Пляма значно посвітлішала';
+                resText.textContent = 'Реагент частково розчинив або знебарвив забруднення, але для повного очищення потрібен сильніший або більш специфічний засіб.';
+            } else {
+                status.textContent = 'Результат: Майже без змін';
+                resText.textContent = 'Хімічна природа розчинника не відповідає природі плями (наприклад, полярна вода не розчиняє неполярні жири чи лаки).';
+            }
+        }
+
+        function copyConclusion() {
+            const text = "Висновок до проєкту «Природні розчини та розчинники проти плям»: ефективність видалення забруднень залежить від їхньої хімічної природи та правила «подібне розчиняється в подібному». Кислоти (лимонний сік) знебарвлюють рослинні пігменти, адсорбенти (крохмаль) та спирт видаляють жири й йод, лужне середовище (сода) розщеплює таніни кави, а сильні органічні розчинники (ацетон) ефективно розчиняють полімери, проте можуть пошкодити синтетичні тканини.";
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Висновок скопійовано в буфер обміну!');
+            });
+        }
+
+        // Ініціалізація
+        renderButtons('game-reagents', handleGameChoice);
+        renderButtons('sb-reagents', handleSandboxChoice);
+        loadMission();
+    </script>
+</body>
+</html>
